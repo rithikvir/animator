@@ -1,0 +1,330 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Parse and evaluation errors are shown over the animation. */
+.output {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 1;
+  max-width: min(60ch, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  background: #1a1a2e;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { top: 48px; }
+
+/* The drawing library selector overlays the canvas in its top-right corner. */
+.drawing-select {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 2;
+  max-width: min(240px, calc(100% - 88px));
+  padding: 6px 10px;
+  color: #d4c5a0;
+  background: #1a1a2e;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+}
+
+/* Soda controls sit above the canvas without covering the drawing selector. */
+.soda-toolbar {
+  position: absolute;
+  top: 56px;
+  left: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.soda-button,
+.flavor-control select {
+  padding: 7px 10px;
+  color: #d4c5a0;
+  background: #1a1a2e;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font: inherit;
+}
+.soda-button { cursor: pointer; }
+.soda-button:hover { background: #2a2a4a; }
+.flavor-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #d4c5a0;
+  background: #1a1a2e;
+  border-radius: 4px;
+  padding-left: 8px;
+  font-size: 12px;
+}
+
+.mixer-panel {
+  position: absolute;
+  top: 108px;
+  left: 12px;
+  z-index: 3;
+  display: grid;
+  gap: 10px;
+  width: min(320px, calc(100% - 24px));
+  max-height: calc(100% - 220px);
+  overflow: auto;
+  padding: 12px;
+  color: #e8d8b0;
+  background: rgba(18, 18, 34, 0.94);
+  border: 1px solid #4a4a8a;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+.mixer-panel h2 {
+  font-family: Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+.mixer-flavors,
+.mixer-effects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.mixer-flavor,
+.mixer-effect {
+  min-height: 32px;
+  padding: 6px 8px;
+  color: #d4c5a0;
+  background: #20203a;
+  border: 1px solid #454568;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.mixer-flavor:hover,
+.mixer-effect:hover { background: #2b2b4a; }
+.mixer-flavor.active,
+.mixer-effect[aria-pressed="true"] {
+  color: #fff3d4;
+  background: #41416b;
+  border-color: #9c9cd8;
+}
+.mixer-intensity {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) 3ch;
+  align-items: center;
+  gap: 8px;
+  color: #d4c5a0;
+  font-size: 12px;
+}
+.mixer-intensity input { width: 100%; }
+.mixer-intensity output {
+  color: #cfe3ff;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  text-align: right;
+}
+
+/* Sliders float over the bottom of the canvas without changing its dimensions. */
+.animation-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  background: #1a1a2e;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+}
+.slider-control {
+  display: grid;
+  grid-template-columns: 55px minmax(20px, 1fr) 3ch;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+  color: #d4c5a0;
+  font-size: 11px;
+}
+.slider-control input { width: 100%; }
+.slider-control output {
+  color: #cfe3ff;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
